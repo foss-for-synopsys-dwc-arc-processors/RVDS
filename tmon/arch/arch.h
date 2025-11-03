@@ -3,12 +3,14 @@
 
 #pragma once
 
+#include "arch_type.h"
 #include "arch_regs.h"
+#include "arch_mmio.h"
 
 // CSR access macro definitions
 
 #define __csrw(__csr__, __src__)  asm volatile ("csrw %0, %1\n" : : "i"(__csr__), "r"(__src__) : )
-#define __csrr(__tgt__, __csr__)  asm volatile ("csrr %0, %1\n" : "=r"(__tgt__) : "i"(__csr__) : )
+#define __csrr(__dst__, __csr__)  asm volatile ("csrr %0, %1\n" : "=r"(__dst__) : "i"(__csr__) : )
 
 #define __csrrw(__dst__, __csr__, __src__) asm volatile ("csrrw %0, %1, %2" : "=r"(__dst__) : "i"(__csr__), "r"(__src__)  : )
 
