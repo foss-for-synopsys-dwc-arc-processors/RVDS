@@ -61,7 +61,7 @@ static const unsigned long PTE[][2] = {
 
 
 /// @name  memory_map()
-/// @brief display memory map as exported from linker script
+/// @brief helper function; displays memory map as exported from linker script
 static void memory_map(void) {
 
         printf(" REGION     BASE - TOP : SIZE\n");
@@ -80,7 +80,8 @@ static void memory_map(void) {
         printf(" SRAM       0x%lx::0x%lx\n", (long)(&__sram_base),   (long)(&__sram_size)  );
 }
 
-
+/// @name  main()
+/// @brief application main function
 int main(void)
 {
 
@@ -96,12 +97,13 @@ int main(void)
         tmon_call(TMON_FID_PRIV, S_MODE);
 
         /* Display memory map exported from linker script */
+
         memory_map();
 
         /* Configure amd enable SMPU protected regions */
 
-        smpu_group_config( 0, 6, PTE );
-        smpu_group_enable(1, 0x0000001F);       // enable S/U-mode protection
+        smpu_group_config( 0, 6, PTE );         // transfer regions configuration to SMPU registers
+        smpu_group_enable(1, 0x0000001F);       // unmask configured regions and enable SMPU protection
         smpu_config_show(-1);
 
         /* Declare and initialize "bad" pointers to test */
@@ -111,7 +113,8 @@ int main(void)
         fp_t f0  =  (fp_t)(&__stack_base + 32);           // no execute (stack)
 
 
-        tmon_call(TMON_FID_PRIV, S_MODE);
+        // not required, already in S-mode
+        // tmon_call(TMON_FID_PRIV, S_MODE);
 
         /* CASE: violate S-mode write permission */
         CASE(1);        

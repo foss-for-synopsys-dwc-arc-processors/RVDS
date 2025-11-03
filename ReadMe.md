@@ -1,4 +1,4 @@
-# RISC-V Virtual Platform DEmo Applications
+# RISC-V Demo Applications
 
 - Change log
 - Package structure
@@ -20,7 +20,8 @@ Package is the tar gzip archive file with the following content inside
     / hello       - trivial "hello world" example application 
     / spmpX       - RISC-V SPMP demo #X
     / smpuX       - Synopsys SMPU demo #X
-    / trapX       - Synopsys RTIA demo #X
+    / trapX       - Synopsys UIA RTIA demo #X
+    / uclic       - Synopsys UIA uCLIC example application 
 / slib          - Shared Library source code
 / tmon          - Test Monitor source code
     Makefile
@@ -54,12 +55,6 @@ $ cd ~/Projects/riscv-gnu-toolchain
 $ ./configure --prefix=/opt/riscv-gnu-toolchain --with-arch=rv32i --with-abi=ilp32
 $ make
 ```
-- Unpack example source code and simulator executable
-```
-$ tar xzfv smpu-ifx-drop -C ~/Projects
-$ cd ~/Projects/demo
-```
-
 Now the host platform is ready to build and execute the sample applications in RISC-V Virtual Platform environment.
 
 ## Custom Environment

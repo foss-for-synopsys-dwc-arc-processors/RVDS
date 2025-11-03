@@ -1,4 +1,4 @@
-= RISC-V Virtual Platform - Trivial Hello World demo 
+= RISC-V Virtual Platform - trivial `Hello World` application demo 
 
 - Folder content
 

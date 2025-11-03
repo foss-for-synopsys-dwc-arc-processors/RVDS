@@ -1,4 +1,6 @@
-= RISC-V Virtual Platform - S-mode MPU demo application #0, static physical memory map
+= RISC-V Virtual Platform - S-mode Memory Protection Unit (SMPU) demo application #0
+
+Demonstrating application's static (compile time) physical memory map. 
 
 - Folder content
 
@@ -7,7 +9,7 @@
  main.c              - test application source file
  Makefile            - build script
  ReadMe.md           - this file
- ``
+```
 
 - Build instruction
 
