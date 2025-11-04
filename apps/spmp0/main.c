@@ -1,6 +1,7 @@
 /// @file   main.c
 /// @brief  RISC-V Virtual Platform - S-mode PMP test/demo application, static memory map 
 
+#include "arch/arch.h"
 #include "tmon.h"
 #include "spmp.h"
 
