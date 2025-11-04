@@ -9,7 +9,7 @@ SRCDIRS  := ../../tmon ../../slib
 
 SIM_PATH ?= ..
 GNU_PATH ?= /opt/riscv-gnu-toolchain
-LIB_PATH ?= $(GNU_PATH)/lib/gcc/riscv32-unknown-elf/13.2.0
+LIB_PATH := $(wildcard $(GNU_PATH)/lib/gcc/riscv32-unknown-elf/*/)
 
 AS = $(GNU_PATH)/bin/riscv32-unknown-elf-as
 CC = $(GNU_PATH)/bin/riscv32-unknown-elf-gcc
