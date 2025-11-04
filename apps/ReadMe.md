@@ -9,13 +9,19 @@
 ```
 [+] smpu0 - MPU L1 (S-mode), static physical map demo
 [+] smpu1 - MPU L1 (S-mode), static virtual map demo
-[+] smpu2 - MPU L2 (HS-mode), static physical map demo
-[+] smpu3 - MPU L2 (HS-mode), static virtual map demo
-[-] smpu4 - MPU L1/L2 (VS/HS-mode), static physical map
+[-] smpu2 - MPU L2 (HS-mode), static physical map demo 
+[-] smpu3 - MPU L2 (HS-mode), static virtual map demo
+[+] smpu4 - MPU L1/L2 (VS/HS-mode), static physical map
 [-] smpu5 - MPU L1 (VS-mode) emulation with L2 (HS-mode), on-demand virtual map demo
 ```
 
-## TRAP Demos
+## S-mode PMP Demos
+
+```
+[+] spmp0 - SPMP L1 (S-mode), static physical map demo 
+```
+
+## UIA Demos
 ```
 [+] trap0 - privilege transitions, m-mode ecalls
 [-] trap1 - privilege transitions, m/s/vs-mode ecalls
@@ -23,6 +29,7 @@
 [-] trap3 - m-mode interrupt traps, vectored mode
 [+/-] trap4 - m-mode interrupt traps, nested vectored mode, 
               needs clarification for maj p-bit behavior
+[+] uclic - uCLIC sofwtare driven late preemption and tail chaining
 ```
 
 # Test Monitor API
