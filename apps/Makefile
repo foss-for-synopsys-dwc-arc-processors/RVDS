@@ -1,16 +1,16 @@
 
-.PHONY = clean
+# Discover sub‑directories
+SUBDIRS := $(filter-out $(CURDIR), $(wildcard */))
 
+.PHONY = all $(SUBDIRS) clean
+
+# Default goal
+all: $(SUBDIRS)
+
+$(SUBDIRS):
+	make -C $@ 
+
+# Aggregate cleanup
 clean:
-	@cd ./hello && make clean 
-	@cd ./spmp0 && make clean 
-	@cd ./smpu0 && make clean 
-	@cd ./smpu1 && make clean 
-	@cd ./smpu2 && make clean 
-	@cd ./smpu3 && make clean 
-	@cd ./smpu4 && make clean 
-	@cd ./trap0 && make clean 
-	@cd ./trap1 && make clean 
-	@cd ./trap2 && make clean 
-	@cd ./trap3 && make clean 
-	@cd ./trap4 && make clean 
+	@$(foreach d,$(SUBDIRS),make -C $(d) clean;)
+
