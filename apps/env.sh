@@ -1,3 +1,3 @@
 # !/bin/sh
 
-export SIM_PATH="../../../RVVP/vp/build/bin"
+export SIM_PATH="../../../rvvp/vp/build/bin"
