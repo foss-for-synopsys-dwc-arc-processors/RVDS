@@ -22,18 +22,22 @@
 ```
 
 ## UIA Demos
+
+NOTE: _Applications marked by [-] sign require alignemnt with Double Trap feature added to *riscv-vp*._
+
 ```
 [+] trap0 - privilege transitions, m-mode ecalls
 [-] trap1 - privilege transitions, m/s/vs-mode ecalls
-[+] trap2 - m-mode interrupt traps, direct mode
-[-] trap3 - m-mode interrupt traps, vectored mode
-[+/-] trap4 - m-mode interrupt traps, nested vectored mode, 
+[-] trap2 - RTIA IMSIC m-mode interrupt traps, direct mode
+[-] trap3 - RTIA IMSIC m-mode interrupt traps, vectored mode
+[-] trap4 - RTIA IMSIC m-mode interrupt traps, nested vectored mode, 
               needs clarification for maj p-bit behavior
 [+] uclic - uCLIC sofwtare driven late preemption and tail chaining
 ```
 
 # Test Monitor API
 
+The list of services provided by _Test Monitor_.
 
 ## Privilege Mode Control
 
