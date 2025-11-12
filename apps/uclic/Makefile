@@ -2,6 +2,8 @@
 ### @file   Makefile
 ### @brief  RISC-V Virtuial Platform - UIA uCLIC example application build script
 ###
+### @author Alexey Khomich <reosdev@gmail.com>
+### 
 ###         Copyright (c) 2025-2026 Synopsys Inc.
 ###         SPDX-License-Identifier: Apache-2.0
 ###
@@ -10,8 +12,8 @@
 TARGET    := $(notdir $(patsubst %/,%,$(CURDIR)))
 OBJECTS   := crt0.o utvec.o uclic.o semihost.o printf.o main.o
 
-INCDIRS  := . ../../tmon/arch ../../tmon ../../slib
-SRCDIRS  := ../../tmon ../../slib
+INCDIRS  := . ../../slib ../../slib/arch
+SRCDIRS  := ../../slib
 
 SIM_PATH ?= ..
 GNU_PATH ?= /opt/riscv-gnu-toolchain

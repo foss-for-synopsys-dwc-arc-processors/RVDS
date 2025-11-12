@@ -1,8 +1,10 @@
 /**
-** @file   main.c
-** @brief  RISC-V UIA Extension Demo - UIA uCLIC Software Late Preemption and Tail Chaining
-**         mtvec.MODE     = 0, CLINT DIRECT interrupt handling mode
-**         idelivery.MODE = 1, uCLIC PRIMARY delivery mode (major interrupts are redirected via uCLIC)
+** @file    main.c
+** @brief   RISC-V UIA Extension Demo - UIA uCLIC Software Late Preemption and Tail Chaining
+**          mtvec.MODE     = 0, CLINT DIRECT interrupt handling mode
+**          idelivery.MODE = 1, uCLIC PRIMARY delivery mode (major interrupts are redirected via uCLIC)
+**
+** @author  Alexey Khomich <reosdev@gmail.com>
 **
 **          Copyright (c) 2025-2026 Synopsys Inc.
 **          SPDX-License-Identifier: Apache-2.0
@@ -12,9 +14,6 @@
 #include "uclic.h"
 #include "semihost.h"
 #include "printf.h"
-
-// #undef  TRACE
-// #define TRACE(...)
 
 /*
 ** Exception Trap Handlers

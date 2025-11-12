@@ -2,6 +2,8 @@
 ### @file   crt0.S
 ### @brief  Low level startup code for RISC-V Virtuial Platform
 ###
+### @author Alexey Khomich <reosdev@gmail.com>
+### 
 ###         Copyright (c) 2025-2026 Synopsys Inc.
 ###         SPDX-License-Identifier: Apache-2.0
 ###

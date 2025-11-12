@@ -1,5 +1,10 @@
-/// @file   arch_regs.h
-/// @brief  RISC-V RV32 registers definitions
+/*
+**  @file   arch_regs.h
+**  @brief  RISC-V register interfaces 
+**
+**          Copyright (c) 2025-2026 Synopsys Inc.
+**          SPDX-License-Identifier: Apache-2.0
+*/
 
 #pragma once
 

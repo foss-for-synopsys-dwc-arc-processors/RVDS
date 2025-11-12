@@ -4,6 +4,8 @@
 ###         M-mode DIRECT mode trap wrapper (mtvec.MODE = 0) for uCLIC in PRIMARY mode (idelivery.MODE = 1)
 ###         EXPERIMENTAL: Software driven late preemtion and tail chaining
 ###
+### @author Alexey Khomich <reosdev@gmail.com>
+### 
 ###         Copyright (c) 2025-2026 Synopsys Inc.
 ###         SPDX-License-Identifier: Apache-2.0
 ###

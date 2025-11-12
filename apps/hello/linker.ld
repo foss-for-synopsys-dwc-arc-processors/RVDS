@@ -1,7 +1,14 @@
-/*** 
-	@file	linker.ld
-	@brief  RISC-V Virtual Platform SMPU test application linker script
-***/
+/**
+**	@file	linker.ld
+**	@brief  RISC-V Virtual Platform SMPU test application linker script
+**
+**  @author Alexey Khomich <reosdev@gmail.com>
+**  
+**          Copyright (c) 2025-2026 Synopsys Inc.
+**          SPDX-License-Identifier: Apache-2.0
+** 
+**
+*/
 
 OUTPUT_ARCH( "riscv" )
 ENTRY(_start)
@@ -12,6 +19,8 @@ MEMORY {
 	HTIF (rw ): ORIGIN = 0x02010000, LENGTH = 4K
 	MMSI (rw ): ORIGIN = 0x31000000, LENGTH = 4K
 	SMSI (rw ): ORIGIN = 0x31001000, LENGTH = 4K
+	MEID (rw ): ORIGIN = 0x40000000, LENGTH = 8K
+	SEID (rw ): ORIGIN = 0x40010000, LENGTH = 8K
 }
 
 SECTIONS
@@ -116,7 +125,8 @@ SECTIONS
 
 	PROVIDE(__mmsi_base   = ORIGIN(MMSI) );
 	PROVIDE(__smsi_base   = ORIGIN(SMSI) );
-
+	PROVIDE(__meid_base   = ORIGIN(MEID) );
+	PROVIDE(__seid_base   = ORIGIN(SEID) );
 
 }
 

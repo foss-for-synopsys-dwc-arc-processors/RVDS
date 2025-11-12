@@ -1,51 +1,49 @@
-# RISC-V Demo Applications
+# RISC-V Unified Interrupt Architecture Demo
 
-- Change log
-- Package structure
-- Host platform setup
-- Custom environment
-- Sample applications
-- RISC-V Virtual Platform Configuration
+This example application demonstrates the flexibility and efficiency of Unified Interrupt Architecture based on RISC-V AIA standard. The goal is to improve the standard components by enabling advanced interrupt optimization technics such as "late preemption" and "tail chaining". 
 
-## Change log
-
-- *RISCV-TM* RISC-V *Test Monitor* betta
-
-## Package structure
-
-Package is the tar gzip archive file with the following content inside
-
+## Directory Tree
 ```
-/ apps
-    / hello       - trivial "hello world" example application 
-    / spmpX       - RISC-V SPMP demo #X
-    / smpuX       - Synopsys SMPU demo #X
-    / trapX       - Synopsys UIA RTIA demo #X
-    / uclic       - Synopsys UIA uCLIC example application 
-/ slib          - Shared Library source code
-/ tmon          - Test Monitor source code
-    Makefile
-    ReadMe.md
-    riscv-vp      - RISC-V Virtual Platform executable
-/ 
-ReadMe.md         - This file
+  / apps
+    / hello                     hello world demo (environment check)
+      - main.c                    C source file
+      - linker.md                 linker script
+      - Makefile                  build script
+    / uclic                     uCLIC software driven late preemption and tail chaining
+      - main.c                    C source file
+      - linker.md                 linker script
+      - Makefile                  build script
+  / slib                        Supply library
+    / arch                        riscv-vp (simulation) platform defines
+      - crt0.S                    startup and C run-time code
+      - printf.*                  compact printf()
+      - semihost.*                semihost interface services
+      - uclic.*                   UIA uCLIC driver  
+      - utvec.S                   unified trap wrapper  
 ```
 
 ## Host platform setup
 
 The RISC-V Virtual Platform requires host computer with fresh Ubuntu 22.04 installation and working connection to the internet. Other host platforms are not yet verified/supported.
 
-Before test applications can be installed, the following preparation steps are rewuired on host PC:
+Before test applications can be executed, the following preparation steps are required on host PC:
 
-- Mandatory pacakages installation
+- Mandatory packages installation
 ```
 $ sudo apt-get install git autoconf automake autotools-dev curl python3 python3-pip libmpc-dev libmpfr-dev libgmp-dev gawk build-essential bison flex texinfo gperf libtool patchutils bc zlib1g-dev libexpat-dev ninja-build git cmake libglib2.0-dev libslirp-dev libncurses-dev libgoogle-perftools-dev libboost-iostreams-dev libboost-program-options-dev libboost-log-dev
 ``` 
 - Create work folder
 ```
 $ mkdir ~/Projects
-$ cd ~/Projects
 ```
+- Cloning required repositories
+```
+$ cd ~/Projects
+$ git clone https://github.com/riscv-collab/riscv-gnu-toolchain.git
+$ git clone --branch rvvp-uclic-v0.1.0 --single-branch https://github.com/foss-for-synopsys-dwc-arc-processors/RVVP
+$ git clone --branch uia-demo --single-branch https://github.com/foss-for-synopsys-dwc-arc-processors/RVDS
+```
+
 - Build the RISC-V GNU toolchain 
 ```
 $ sudo mkdir /opt/riscv-gnu-toolchain
@@ -53,6 +51,13 @@ $ sudo chmod 777 /opt/riscv-gnu-toolchain
 $ git clone  https://github.com/riscv-collab/riscv-gnu-toolchain.git
 $ cd ~/Projects/riscv-gnu-toolchain
 $ ./configure --prefix=/opt/riscv-gnu-toolchain --with-arch=rv32i --with-abi=ilp32
+$ make
+```
+- Build simulation environment
+```
+$ mkdir ~/Project/RVVP/vp/build
+$ cd ~/Project/RVVP/vp/build
+$ cmake ..
 $ make
 ```
 Now the host platform is ready to build and execute the sample applications in RISC-V Virtual Platform environment.
@@ -74,25 +79,3 @@ Each example application consists of
 - ReadMe file 
 
 See the ReadMe files in each application folder for details.
-
-## RISC-V Virtual Platform Configuration
-
-- Memory Map
-```
-RAM                     0x00000000:0x00100000   
-MMIO base address       0x02000000
-S-mode SWI address      0x0200C000
-HTIF base address       0x02010000
-M-mode IMSIC            0x31000000
-S-mode IMSIC            0x31001000
-```
-- Capabilities
-```
-ISA support:        rv32i
-Privilege levels:   M/S/U   (HS/VS/VU support is there but should not be used) 
-Memory Isolation:   S-mode MPU
-IA architecture:    RTIA
-Stsp extension:     Yes
-Sswi extension:     Yes
-Sstcmp extension:   Yes
-```

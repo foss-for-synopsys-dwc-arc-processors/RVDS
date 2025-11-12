@@ -1,5 +1,10 @@
-/// @file       arch.h
-/// @brief      RISC-V Virtual Platform architecture specific register access API
+/*
+** @file    arch.h
+** @brief   RISC-V Virtual Platform architecture specific register access API
+**
+**          Copyright (c) 2025-2026 Synopsys Inc.
+**          SPDX-License-Identifier: Apache-2.0
+*/
 
 #pragma once
 

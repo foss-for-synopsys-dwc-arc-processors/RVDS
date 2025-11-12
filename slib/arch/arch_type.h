@@ -1,6 +1,10 @@
-/// @file       arch_type.h
-/// @brief      RISC-V data type definitions
-
+/*
+** @file    arch_type.h
+** @brief   RISC-V data type definitions
+**
+**          Copyright (c) 2025-2026 Synopsys Inc.
+**          SPDX-License-Identifier: Apache-2.0
+*/
 
 #pragma once
 

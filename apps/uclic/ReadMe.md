@@ -1,7 +1,15 @@
 # Unified Interrupt Architecture (UIA) Demo
 
-uCore Level Interrupt Controller (uCLIC) - software driven late preemption and tail chaining.
+micro Core Level Interrupt Controller (uCLIC) - software driven late preemption and tail chaining.
 
+## Folder content
+
+```
+ linker.ld           - linker script
+ main.c              - test application source file
+ Makefile            - build script
+ ReadMe.md           - this file
+```
 ## RISC-V Extensions and Dependencies
 
 ### RISC-V HART 
@@ -30,7 +38,7 @@ uCore Level Interrupt Controller (uCLIC) - software driven late preemption and t
 
   4. enable uCLIC delivery
   5. trigger all configured interrupts (send MSIs) 
-  6. enable M-mode intgerrupts
+  6. enable M-mode interrupts
 
      Prologue           Handler             Epilogue           Comment
      -----------------------------------------------------------------------------------------

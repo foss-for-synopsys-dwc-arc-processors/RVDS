@@ -1,3 +1,13 @@
+### 
+### @file   semihost.S
+### @brief  RISC-V Virtual Platform semihost implementation
+###
+### @author Alexey Khomich <reosdev@gmail.com>
+### 
+###         Copyright (c) 2025-2026 Synopsys Inc.
+###         SPDX-License-Identifier: Apache-2.0
+###
+
 .globl _semihost_writec
 
 .equ SYSCALL_ADDR, 0x02010000

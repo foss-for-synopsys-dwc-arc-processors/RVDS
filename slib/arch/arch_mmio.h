@@ -1,5 +1,12 @@
-/// @file       arch_mmio.h
-/// @brief      RISC-V MMIO register interfaces 
+/*
+**  @file   arch_mmio.h
+**  @brief  RISC-V MMIO register interfaces 
+**
+**          Copyright (c) 2025-2026 Synopsys Inc.
+**          SPDX-License-Identifier: Apache-2.0
+*/
+
+
 
 #pragma once
 

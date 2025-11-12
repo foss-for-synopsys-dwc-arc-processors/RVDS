@@ -1,6 +1,12 @@
-/// @file   semihost.h
-/// @brief  RISC-V Virtual Platform - host link interface
-
+/**
+** @file   semihost.h
+** @brief  RISC-V Virtual Platform - host link interface
+**
+** @author  Alexey Khomich <reosdev@gmail.com>
+**
+**          Copyright (c) 2025-2026 Synopsys Inc.
+**          SPDX-License-Identifier: Apache-2.0
+**/
 
 #pragma once
 
