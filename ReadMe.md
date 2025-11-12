@@ -1,6 +1,6 @@
 # RISC-V Unified Interrupt Architecture Demo
 
-This example application demonstrates the flexibility and efficiency of Unified Interrupt Architecture based on RISC-V AIA standard. The goal is to improve the standard components by enabling advanced interrupt optimization technics such as "late preemption" and "tail chaining". 
+This example application demonstrates the flexibility and efficiency of *Unified Interrupt Architecture* based on RISC-V AIA standard. The goal is to improve the standard components by enabling advanced interrupt optimization technics such as **late preemption** and **tail chaining**. 
 
 ## Directory Tree
 ```
