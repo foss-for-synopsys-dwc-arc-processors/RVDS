@@ -2,7 +2,7 @@
 
 ## Trivial Hello World
 ```
-[+] hello - hello world demo
+[+] hello - hello world demo (environment check)
 ```
 
 ## S-mode MPU Demos
