@@ -1,25 +1,17 @@
 # RISC-V Unified Interrupt Architecture Demo
 
-This example application demonstrates the flexibility and efficiency of *Unified Interrupt Architecture* based on RISC-V AIA standard. The goal is to improve the standard components by enabling advanced interrupt optimization technics such as **late preemption** and **tail chaining**.
+This example application demonstrates the nested interrupt handling modes of *Unified Interrupt Architecture* based on RISC-V AIA standard.
 
 ## Directory Tree
 ```
   / apps
-    / hello                     hello world demo (environment check)
-      - main.c                    C source file
-      - linker.md                 linker script
-      - Makefile                  build script
-    / uclic                     uCLIC software driven late preemption and tail chaining
-      - main.c                    C source file
-      - linker.md                 linker script
-      - Makefile                  build script
+    / uclic-nested-direct      uCLIC Nested Direct Mode with Software Driven Late Preemption and Tail Chaining
+      - main.c                    demo scenario
+      - utvec.S                   interrupt dispatcher
+  / uclic-nested-vectored      uCLIC Nested Vectored Mode with Low Priority Interrupts Chaining
+      - main.c                    demo scenario
+      - utvec.S                   individual handlers and low-priority interrupt dispatcher
   / slib                        Supply library
-    / arch                        riscv-vp (simulation) platform defines
-      - crt0.S                    startup and C run-time code
-      - printf.*                  compact printf()
-      - semihost.*                semihost interface services
-      - uclic.*                   UIA uCLIC driver
-      - utvec.S                   unified trap wrapper
 ```
 
 ## Host platform setup

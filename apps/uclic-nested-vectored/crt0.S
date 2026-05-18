@@ -3,7 +3,7 @@
 ### @brief  Low level startup code for RISC-V Virtuial Platform
 ###
 ### @author Alexey Khomich <reosdev@gmail.com>
-### 
+###
 ###         Copyright (c) 2025-2026 Synopsys Inc.
 ###         SPDX-License-Identifier: Apache-2.0
 ###
@@ -18,7 +18,7 @@
 .extern     __bss_end
 .extern     __stack_top
 
-# 
+#
 .extern     _uclcic_trap_wrapper
 .extern     main
 
@@ -26,12 +26,6 @@
 .equ        SYSCALL_ADDR, 0x02010000
 
 _start:
-# set up trap entry point
-    la      t0, _uclic_trap_wrapper
-    csrw    mtvec, t0
-
-    # la      t0, _s_trap_wrapper
-    # csrw    stvec, t0
 
 # disable interrupts
     li      t0, 0xb

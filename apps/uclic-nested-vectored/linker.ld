@@ -3,10 +3,9 @@
 **	@brief  RISC-V Virtual Platform SMPU test application linker script
 **
 **  @author Alexey Khomich <reosdev@gmail.com>
-**  
+** 
 **          Copyright (c) 2025-2026 Synopsys Inc.
 **          SPDX-License-Identifier: Apache-2.0
-** 
 **
 */
 

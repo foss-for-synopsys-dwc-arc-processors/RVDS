@@ -1,6 +1,6 @@
 /**
 ** @file   uclic.h
-** @brief  RISC-V Unified Interrupt Architecture - uCLIC Driver Header 
+** @brief  RISC-V Unified Interrupt Architecture - uCLIC Driver Header
 **
 ** @author  Alexey Khomich <reosdev@gmail.com>
 **
@@ -15,11 +15,10 @@
 */
 
 typedef enum _uclic_delivery_en {
-    UCLIC_MODE_OFF       = 0,
-    UCLIC_MODE_SECDIR    = 1,
-    UCLIC_MODE_SECVEC    = 2,
-    UCLIC_MODE_PRIDIR    = 3,
-    UCLIC_MODE_PRIVEC    = 4,
+    UCLIC_MODE_DIR         = 0,   // LEGACY (secondary) + DIRECT
+    UCLIC_MODE_VEC         = 1,   // LEGACY (secondary) + VECTORED
+    UCLIC_MODE_NEST_DIR    = 2,   // NESTED (primary)   + DIRECT
+    UCLIC_MODE_NEST_VEC    = 3,   // NESTED (primary)   + VECTORED
 } uclic_delivery_t;
 
 /*
@@ -34,27 +33,28 @@ typedef enum _uclic_delivery_en {
 #define UCLIC_TRIG_LEVEL_HI                 (0x01)
 #define UCLIC_TRIG_LEVEL_LO                 (0x01)
 
-/* 
-** UIA uCLIC API 
+/*
+** UIA uCLIC API
 */
 
-extern int uclic_config(int mode, int llen);
+extern void exc_default_handler(void);
+extern void irq_default_handler(void);
+
+extern int uclic_config(int mode, int llen, void *tvec);
 extern int uclic_enable(int enable);
-extern int uclic_threshold(int ithreshold);             
+extern int uclic_threshold(int ithreshold);
 
-extern int uclic_exc_config(int id, int sourcecfg, void *handler);
-
-extern int uclic_irq_config(int id, int sourcecfg, void *handler);
+extern int uclic_irq_config(int id, int sourcecfg);
 extern int uclic_irq_enable(int id, int enable);
 extern int uclic_irq_inject(int id);
 
 /*
-** UIA uCLIC Helpers 
+** UIA uCLIC Helpers
 */
 
 #define m_irq_disable()                 __csrc(CSR_MSTATUS, 1 << 3)
 #define m_irq_enable()                  __csrs(CSR_MSTATUS, 1 << 3)
-#define msi_send(__hart__, __msg__)     __meid_base[UCLIC_SETIPNUM] = __msg__
+#define msi_send(__msg__)               __meid_base[UCLIC_SETIPNUM] = __msg__
 
 #define ecall(__fid__, __args__)  {                                     \
     register unsigned long a0 asm ("a0") = (unsigned long)(__fid__);    \
