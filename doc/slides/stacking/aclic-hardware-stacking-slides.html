@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Interrupt Latency Optimization: Hardware Stacking</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Segoe UI',system-ui,-apple-system,sans-serif; background:#1a2b4a; overflow:hidden; }
+.slide { display:none; width:100vw; height:100vh; justify-content:center; align-items:center; background:#fafafa; }
+.slide.active { display:flex; }
+.slide-content { max-width:920px; width:85%; padding:50px 60px; }
+.title-slide { text-align:center; }
+.title-slide h1 { font-size:2.8em; color:#c8a34e; margin-bottom:16px; }
+.title-slide .subtitle { font-size:1.3em; color:#1a2b4a; }
+.title-slide .author { font-size:0.9em; color:#1a2b4a; margin-top:24px; opacity:0.7; }
+h2 { font-size:1.8em; color:#c8a34e; margin-bottom:20px; padding-bottom:8px; border-bottom:3px solid #c8a34e; }
+.slide-content:has(.code-linenum) h2 { margin-bottom:12px; padding-bottom:6px; }
+p { font-size:1.1em; color:#1a2b4a; line-height:1.55; margin-bottom:10px; }
+ul { list-style:none; padding:0; }
+li { font-size:1.1em; color:#1a2b4a; padding:6px 0 6px 22px; position:relative; line-height:1.4; }
+li::before { content:"\25B8"; color:#c8a34e; position:absolute; left:0; }
+table { width:100%; border-collapse:collapse; margin:14px 0; font-size:1.05em; }
+th { text-align:left; padding:10px 14px; background:#1a2b4a; color:#ffffff; font-weight:600; }
+td { padding:9px 14px; border-bottom:1px solid #e8edf5; color:#1a2b4a; }
+tr:last-child td { border-bottom:none; }
+blockquote { margin:14px 0; padding:14px 22px; background:#e8edf5; border-left:4px solid #c8a34e; font-style:italic; color:#1a2b4a; line-height:1.6; }
+pre { background:#e8edf5; color:#1a2b4a; padding:18px 22px; border-radius:6px; border:1px solid #e8edf5; font-family:'Cascadia Code','Fira Code',Consolas,monospace; font-size:0.9em; line-height:1.5; overflow-x:auto; }
+.code-linenum { background:#e8edf5; color:#1a2b4a; padding:10px 14px; border-radius:6px; border:1px solid #e8edf5; font-family:'Cascadia Code','Fira Code',Consolas,monospace; font-size:0.72em; line-height:1.28; overflow-x:auto; margin:8px 0 0; }
+.code-linenum .code-line { display:flex; white-space:pre; }
+.code-linenum .ln { flex:0 0 2.2em; text-align:right; padding-right:0.8em; color:#c8a34e; opacity:0.75; user-select:none; }
+.code-linenum .src { flex:1; min-width:0; }
+code { font-family:'Cascadia Code','Fira Code',Consolas,monospace; color:#1a2b4a; }
+strong { color:#1a2b4a; }
+#counter { position:fixed; bottom:20px; right:30px; font-size:0.9em; color:#ffffff; background:#1a2b4a; padding:5px 16px; border-radius:20px; opacity:0.85; }
+#hint { position:fixed; bottom:20px; left:30px; font-size:0.8em; color:#ffffff; opacity:0.45; }
+@media print {
+  body { overflow:visible; background:#ffffff; }
+  .slide { display:flex !important; width:100%; height:100vh; page-break-after:always; break-after:page; }
+  .slide:last-child { page-break-after:auto; break-after:auto; }
+  .slide-content { max-width:100%; padding:40px; }
+  #counter, #hint { display:none; }
+}
+</style>
+</head>
+<body>
+  <section class="slide active" id="slide-0">
+    <div class="slide-content title-slide">
+      <h1>Interrupt Latency Optimization: Hardware Stacking</h1>
+      <p class="subtitle">Pros and cons of hardware stacking — ACLIC interrupt latency optimization</p>
+      
+      <p class="author">Alexey Khomich &lt;reosdev@gmail.com&gt;</p>
+    </div>
+  </section>
+  <section class="slide" id="slide-1">
+    <div class="slide-content">
+      <h2>Agenda</h2>
+      <table>
+<thead>
+<tr>
+<th>#</th>
+<th>Topic</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Overview</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Context Frame Structure</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Full Context Frame</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Minimal Context Frame</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Hardware vs Software Stacking</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Assembly Example</td>
+</tr>
+<tr>
+<td>7</td>
+<td>RISC-V Specific</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Conclusions</td>
+</tr>
+</tbody>
+</table>
+
+    </div>
+  </section>
+  <section class="slide" id="slide-2">
+    <div class="slide-content">
+      <h2>Overview</h2>
+      <p>Hardware stacking delegates interrupt context frame save/restore at trap enter/leave to the hardware (ACLIC specification for interrupt latency optimization).</p>
+
+    </div>
+  </section>
+  <section class="slide" id="slide-3">
+    <div class="slide-content">
+      <h2>Context Frame Structure</h2>
+      <ul>
+<li>Hardware context frame requires <strong>standardization</strong></li>
+<li>Depends on <strong>ABI</strong>: caller/callee-safe registers (what compiler tools save automatically)</li>
+<li>Depends on <strong>ISA configuration</strong>: floating point, RVV, indirect CSRs, RNMI/DT add significant register count</li>
+<li><strong>Minimal context frame</strong> — minimal set of registers preserved by hardware automatically</li>
+<li><strong>Full context frame</strong> — all registers are part of context</li>
+</ul>
+
+    </div>
+  </section>
+  <section class="slide" id="slide-4">
+    <div class="slide-content">
+      <h2>Full Context Frame</h2>
+      <p>Direct interrupt handling (including nested): shared entry/leave wrapper, software vectoring, C ABI handler.</p>
+<pre><code class="language-c">void handler(void)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Pros</strong></td>
+<td>No compiler support required; handler is a standard C function</td>
+</tr>
+<tr>
+<td><strong>Pros</strong></td>
+<td>Maximum benefit of late preemption / tail chaining</td>
+</tr>
+<tr>
+<td><strong>Cons</strong></td>
+<td>Too many variants of ISA options (various context frames)</td>
+</tr>
+<tr>
+<td><strong>Cons</strong></td>
+<td>High context save/restore overhead for lightweight handlers</td>
+</tr>
+</tbody>
+</table>
+
+    </div>
+  </section>
+  <section class="slide" id="slide-5">
+    <div class="slide-content">
+      <h2>Minimal Context Frame</h2>
+      <p>Vectored interrupt handling (including nested): per-interrupt entry/leave wrapper, hardware vectoring, modified prologue/epilogue.</p>
+<pre><code class="language-c">void __attribute__((interrupt())) handler(void)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Pros</strong></td>
+<td>Less latency overhead for lightweight handlers</td>
+</tr>
+<tr>
+<td><strong>Pros</strong></td>
+<td>Can be defined once for all ISA options</td>
+</tr>
+<tr>
+<td><strong>Cons</strong></td>
+<td>Dedicated compiler support is required</td>
+</tr>
+<tr>
+<td><strong>Cons</strong></td>
+<td>Little benefit of late preemption / tail chaining (limited by common portion of context)</td>
+</tr>
+</tbody>
+</table>
+
+    </div>
+  </section>
+  <section class="slide" id="slide-6">
+    <div class="slide-content">
+      <h2>HW vs SW — Full Context Frame</h2>
+      <p>For direct modes:</p>
+<ul>
+<li>Latency is the same, defined by context frame size</li>
+<li>Late preemption / tail chaining benefit is the same, defined by context frame size</li>
+<li>Code size overhead is the same (standard ISA extension for multi-register st/ld)</li>
+</ul>
+<p>Hardware full-frame stacking flexibility is <strong>worse</strong>: lazy context saving, various ABIs, …</p>
+
+    </div>
+  </section>
+  <section class="slide" id="slide-7">
+    <div class="slide-content">
+      <h2>HW vs SW — Minimal Frame (1/2)</h2>
+      <p>For vectored modes:</p>
+<ul>
+<li>Hardware stacking latency is slightly <strong>worse</strong> (saved registers are not used)</li>
+<li>Hardware stacking late preemption / tail chaining is slightly <strong>better</strong> (saved registers are used)</li>
+<li>Hardware stacking code size overhead is slightly <strong>worse</strong> (hw trig + multi-register st/ld)</li>
+</ul>
+
+    </div>
+  </section>
+  <section class="slide" id="slide-8">
+    <div class="slide-content">
+      <h2>HW vs SW — Minimal Frame (2/2)</h2>
+      <p>Software vectoring performance (latency) is not achievable for hardware:</p>
+<ul>
+<li>Compiler optimization (based on actual register consumption) is always better — ~10 instructions better on average interrupt workload</li>
+<li>Predefined frame (reserved registers in hardware context) breaks compiler optimization strategy; adds ~10 instructions on average</li>
+<li><code>__attribute__((interrupt()))</code> is ~500 LoC in GCC</li>
+<li><code>__attribute__((interrupt(hardware_stacked)))</code> is ~5000 LoC in GCC; never optimal (must optimize for 2 different ABIs)</li>
+</ul>
+
+    </div>
+  </section>
+  <section class="slide" id="slide-9">
+    <div class="slide-content">
+      <h2>Assembly Example</h2>
+      <div class="code-linenum">
+        <div class="code-line"><span class="ln">1</span><span class="src">hardware_push:</span></div>
+        <div class="code-line"><span class="ln">2</span><span class="src"># Hardware Stacking ABI, fixed by standard</span></div>
+        <div class="code-line"><span class="ln">3</span><span class="src">  push  a0, sp</span></div>
+        <div class="code-line"><span class="ln">4</span><span class="src">  push  a1, sp</span></div>
+        <div class="code-line"><span class="ln">5</span><span class="src">  push  a2, sp</span></div>
+        <div class="code-line"><span class="ln">6</span><span class="src">&nbsp;</span></div>
+        <div class="code-line"><span class="ln">7</span><span class="src">compiler_push:</span></div>
+        <div class="code-line"><span class="ln">8</span><span class="src"># C ABI, register allocation depends on handler</span></div>
+        <div class="code-line"><span class="ln">9</span><span class="src">  push  t0, sp</span></div>
+        <div class="code-line"><span class="ln">10</span><span class="src">  push  t1, sp</span></div>
+        <div class="code-line"><span class="ln">11</span><span class="src">  push  t2, sp</span></div>
+        <div class="code-line"><span class="ln">12</span><span class="src">&nbsp;</span></div>
+        <div class="code-line"><span class="ln">13</span><span class="src">  ... t0, t1, t2 are in use</span></div>
+        <div class="code-line"><span class="ln">14</span><span class="src">&nbsp;</span></div>
+        <div class="code-line"><span class="ln">15</span><span class="src">  push  a0, sp   # used by fn</span></div>
+        <div class="code-line"><span class="ln">16</span><span class="src">  push  a1, sp   # used by fn</span></div>
+        <div class="code-line"><span class="ln">17</span><span class="src">  call  fn        # Call C ABI function</span></div>
+        <div class="code-line"><span class="ln">18</span><span class="src">&nbsp;</span></div>
+        <div class="code-line"><span class="ln">19</span><span class="src">compiler_pop:</span></div>
+        <div class="code-line"><span class="ln">20</span><span class="src"># C ABI</span></div>
+        <div class="code-line"><span class="ln">21</span><span class="src">  pop   t0, sp</span></div>
+        <div class="code-line"><span class="ln">22</span><span class="src">  pop   t1, sp</span></div>
+        <div class="code-line"><span class="ln">23</span><span class="src">  pop   t2, sp</span></div>
+        <div class="code-line"><span class="ln">24</span><span class="src">&nbsp;</span></div>
+        <div class="code-line"><span class="ln">25</span><span class="src">hardware_pop:</span></div>
+        <div class="code-line"><span class="ln">26</span><span class="src"># Hardware Stacking ABI</span></div>
+        <div class="code-line"><span class="ln">27</span><span class="src">  pop   a2, sp</span></div>
+        <div class="code-line"><span class="ln">28</span><span class="src">  pop   a1, sp</span></div>
+        <div class="code-line"><span class="ln">29</span><span class="src">  pop   a0, sp</span></div>
+      </div>
+
+    </div>
+  </section>
+  <section class="slide" id="slide-10">
+    <div class="slide-content">
+      <h2>RISC-V Specific</h2>
+      <ul>
+<li><strong>Fault recovery</strong> (e.g., on-demand stack allocation) — no explicit return address, unrecoverable interrupt completion</li>
+<li><strong>Priority inversion</strong> in M/S configuration — S-mode hardware stacking blocks higher-priority M-mode interrupt</li>
+</ul>
+
+    </div>
+  </section>
+  <section class="slide" id="slide-11">
+    <div class="slide-content">
+      <h2>Conclusions</h2>
+      <ul>
+<li>No obvious context frame definition approach</li>
+<li>Complex compiler support is required (for limited context frame)</li>
+<li>No strong evidence that hardware stacking is faster (latency, code size)</li>
+<li>If limited to M-mode only, can be vendor-specific (as per RVM profile discussion)</li>
+</ul>
+
+    </div>
+  </section>
+<div id="counter">1 / 12</div>
+<div id="hint">&#x2190; &#x2192; navigate</div>
+<script>
+(function(){
+  var s=document.querySelectorAll('.slide'),c=document.getElementById('counter'),cur=0;
+  function show(n){ s.forEach(function(x){ x.classList.remove('active'); }); s[n].classList.add('active'); c.textContent=(n+1)+' / '+s.length; }
+  document.addEventListener('keydown',function(e){
+    if(e.key=='ArrowRight'||e.key=='ArrowDown'){ if(cur<s.length-1){ cur++;show(cur); } }
+    else if(e.key=='ArrowLeft'||e.key=='ArrowUp'){ if(cur>0){ cur--;show(cur); } }
+  });
+})();
+</script>
+</body>
+</html>

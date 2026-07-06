@@ -57,3 +57,7 @@ dkms.conf
 *.swp
 disas.txt
 trace.txt
+
+# Simulaqtion artefacts
+*.log
+*.csv
