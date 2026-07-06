@@ -44,7 +44,7 @@ static uint32_t src1(void) { return UCLIC_CFG->sourcecfg[1].raw; }
 static void __attribute__((noinline)) my_setip(unsigned iid)    { trap_ext_setip(iid); }
 
 // -- interrupt handlers (stubs - verified via trace) ---------------------------
-static void DIRECT_TRAP_HANDLER on_ext_irq(trap_frame_t *frame)  { (void)frame; }
+static void DIRECT_TRAP_HANDLER on_ext_irq(trap_frame_t *frame)  { (void)frame; }\
 static void DIRECT_TRAP_HANDLER on_ext_irq1(trap_frame_t *frame) { (void)frame; }
 static void DIRECT_TRAP_HANDLER on_ext_irq2(trap_frame_t *frame) { (void)frame; }
 static void DIRECT_TRAP_HANDLER on_ext_irq3(trap_frame_t *frame) { (void)frame; }
